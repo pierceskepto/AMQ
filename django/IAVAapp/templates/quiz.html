@@ -72,6 +72,47 @@
     .navbar-toggler {
       border-color: rgba(255, 255, 255, 0.3);
     }
+
+    .topic-progress {
+    margin-top: 18px;
+    font-size: 0.95rem;
+    text-align: left;
+}
+
+.topic-progress .accuracy {
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.topic-progress .progress-track {
+    width: 100%;
+    height: 9px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 8px 0;
+}
+
+.topic-progress .progress-fill {
+    height: 100%;
+    background: #4ade80;
+    border-radius: 10px;
+}
+
+.topic-progress .status {
+    font-weight: bold;
+    margin-top: 5px;
+}
+
+.topic-progress .attempt-info {
+    font-size: 0.85rem;
+    opacity: 0.85;
+}
+
+.topic-button {
+    min-height: 210px;
+}
 </style>
 
 <div class="quiz-container">
@@ -79,31 +120,151 @@
     <p class="subtitle">Choose a topic to start your math learning journey!</p>
 
     <div class="topic-buttons">
+
       <button class="topic-button" data-topic="fractions">
         <span class="topic-icon">🍕</span>
         Fractions
-      </button>
+
+        {% if user_type == 'student' %}
+        <div class="topic-progress">
+            {% with p=topic_progress.fractions %}
+                {% if p.attempts %}
+                    <div class="accuracy">{{ p.accuracy|floatformat:0 }}%</div>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width: {{ p.accuracy }}%;"></div>
+                    </div>
+                    <div class="status">{{ p.status }}</div>
+                    <div class="attempt-info">
+                        {{ p.correct }}/{{ p.total }} correct answers · {{ p.attempts }} attempts
+                    </div>
+                {% else %}
+                    <div class="status">Not attempted</div>
+                {% endif %}
+            {% endwith %}
+        </div>
+        {% endif %}
+    </button>
+
       <button class="topic-button" data-topic="decimals">
         <span class="topic-icon">🔢</span>
         Decimals
-      </button>
-      <button class="topic-button" data-topic="angles">
+
+        {% if user_type == 'student' %}
+        <div class="topic-progress">
+            {% with p=topic_progress.decimals %}
+                {% if p.attempts %}
+                    <div class="accuracy">{{ p.accuracy|floatformat:0 }}%</div>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width: {{ p.accuracy }}%;"></div>
+                    </div>
+                    <div class="status">{{ p.status }}</div>
+                    <div class="attempt-info">
+                        {{ p.correct }}/{{ p.total }} correct answers · {{ p.attempts }} attempts
+                    </div>
+                {% else %}
+                    <div class="status">Not attempted</div>
+                {% endif %}
+            {% endwith %}
+        </div>
+        {% endif %}
+    </button>
+
+       <button class="topic-button" data-topic="angles">
         <span class="topic-icon">📐</span>
         Angles
-      </button>
+
+        {% if user_type == 'student' %}
+        <div class="topic-progress">
+            {% with p=topic_progress.angles %}
+                {% if p.attempts %}
+                    <div class="accuracy">{{ p.accuracy|floatformat:0 }}%</div>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width: {{ p.accuracy }}%;"></div>
+                    </div>
+                    <div class="status">{{ p.status }}</div>
+                    <div class="attempt-info">
+                        {{ p.correct }}/{{ p.total }} correct answers · {{ p.attempts }} attempts
+                    </div>
+                {% else %}
+                    <div class="status">Not attempted</div>
+                {% endif %}
+            {% endwith %}
+        </div>
+        {% endif %}
+    </button>
+
       <button class="topic-button" data-topic="multi-digit-multiplication">
         <span class="topic-icon">✖️</span>
         Multi-digit Multiplication
-      </button>
-      <button class="topic-button" data-topic="ratios-and-proportional-relationships">
+
+        {% if user_type == 'student' %}
+        <div class="topic-progress">
+            {% with p=topic_progress.multi_digit_multiplication %}
+                {% if p.attempts %}
+                    <div class="accuracy">{{ p.accuracy|floatformat:0 }}%</div>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width: {{ p.accuracy }}%;"></div>
+                    </div>
+                    <div class="status">{{ p.status }}</div>
+                    <div class="attempt-info">
+                        {{ p.correct }}/{{ p.total }} correct answers · {{ p.attempts }} attempts
+                    </div>
+                {% else %}
+                    <div class="status">Not attempted</div>
+                {% endif %}
+            {% endwith %}
+        </div>
+        {% endif %}
+    </button>
+
+       <button class="topic-button" data-topic="ratios-and-proportional-relationships">
         <span class="topic-icon">⚖️</span>
         Ratios & Proportions
-      </button>
-      <button class="topic-button" data-topic="statistics">
+
+        {% if user_type == 'student' %}
+        <div class="topic-progress">
+            {% with p=topic_progress.ratios_and_proportional_relationships %}
+                {% if p.attempts %}
+                    <div class="accuracy">{{ p.accuracy|floatformat:0 }}%</div>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width: {{ p.accuracy }}%;"></div>
+                    </div>
+                    <div class="status">{{ p.status }}</div>
+                    <div class="attempt-info">
+                        {{ p.correct }}/{{ p.total }} correct answers · {{ p.attempts }} attempts
+                    </div>
+                {% else %}
+                    <div class="status">Not attempted</div>
+                {% endif %}
+            {% endwith %}
+        </div>
+        {% endif %}
+    </button>
+
+       <button class="topic-button" data-topic="statistics">
         <span class="topic-icon">📊</span>
         Statistics
-      </button>
-    </div>
+
+        {% if user_type == 'student' %}
+        <div class="topic-progress">
+            {% with p=topic_progress.statistics %}
+                {% if p.attempts %}
+                    <div class="accuracy">{{ p.accuracy|floatformat:0 }}%</div>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width: {{ p.accuracy }}%;"></div>
+                    </div>
+                    <div class="status">{{ p.status }}</div>
+                    <div class="attempt-info">
+                        {{ p.correct }}/{{ p.total }} correct answers · {{ p.attempts }} attempts
+                    </div>
+                {% else %}
+                    <div class="status">Not attempted</div>
+                {% endif %}
+            {% endwith %}
+        </div>
+        {% endif %}
+    </button>
+
 </div>
 
 <script>

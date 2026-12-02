@@ -5,6 +5,7 @@ from .views import register_view, login_view, logout_view, add_students, about_v
 
 urlpatterns =[
     path("", views.home, name="home"),
+    path('export-questions/', views.export_questions, name='export_questions'),
     path('about/', about_view, name="about"),
     path('register/', register_view, name='register'),
     path('login/', login_view, name='login'),

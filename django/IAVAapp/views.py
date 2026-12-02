@@ -6,9 +6,10 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.contrib import messages
 from django.urls import reverse
 from django.utils import timezone
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
+from django.db.models import Sum, Count
 from .forms import RegisterForm, StudentForm
 from .models import Student, Badge, StudentBadge, QuizAttempt, DailyChallenge, DailyChallengeAttempt, ChallengeStreak
 from django.forms import modelformset_factory
@@ -17,6 +18,10 @@ from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync
 from datetime import date
 import json, requests
+import csv
+import sys
+from pathlib import Path
+
 
 
 
@@ -42,6 +47,55 @@ def home(request):
     # Render the 'home.html' template and pass the student data
     return render(request, "home.html", {'students': students, 'messages': all_messages})
 
+@login_required(login_url='login')
+def export_questions(request):
+    # Only allow teacher/parent accounts to export questions
+    if 'is_student' in request.session:
+        messages.error(request, 'Students cannot export questions.')
+        return redirect('homestudent')
+
+    # Locate the FastAPI question bank folder
+    project_root = Path(__file__).resolve().parents[2]
+    fastapi_path = str(project_root / "fastapi")
+
+    if fastapi_path not in sys.path:
+        sys.path.insert(0, fastapi_path)
+
+    from quiz_data import quiz_bank
+
+    # Prepare CSV response
+    response = HttpResponse(content_type='text/csv')
+    response['Content-Disposition'] = 'attachment; filename="AMQ_Question_Bank.csv"'
+
+    writer = csv.writer(response)
+
+    # CSV column headings
+    writer.writerow([
+        'Topic',
+        'Question',
+        'Difficulty',
+        'Correct Answer',
+        'Incorrect Answers',
+        'Explanation'
+    ])
+
+    # Export all questions
+    for topic, questions in quiz_bank.items():
+        for question, details in questions.items():
+            incorrect_answers = " | ".join(
+                details.get('wrong_answers', {}).keys()
+            )
+
+            writer.writerow([
+                topic,
+                question,
+                details.get('difficulty', ''),
+                details.get('correct_answer', ''),
+                incorrect_answers,
+                details.get('default_explanation', '')
+            ])
+
+    return response
 
 def register_view(request):
     if request.method == 'POST':
@@ -223,27 +277,79 @@ def quiz_view(request):
     # Check authentication - allow both parents and students
     is_parent = request.user.is_authenticated and 'is_parent' in request.session
     is_student = 'is_student' in request.session and 'student_id' in request.session
-    
+
     if not is_parent and not is_student:
         messages.error(request, 'Please log in to access the quiz.')
         return redirect('login')
-    
-    # Get user context for the template
+
     context = {}
+
     if is_student:
         try:
             student_id = request.session.get('student_id')
             student = Student.objects.get(id=student_id)
+
             context['student'] = student
             context['user_type'] = 'student'
+
+            # Topics displayed on the quiz selection page
+            topics = {
+                'fractions': 'Fractions',
+                'decimals': 'Decimals',
+                'angles': 'Angles',
+                'multi_digit_multiplication': 'Multi-digit Multiplication',
+                'ratios_and_proportional_relationships': 'Ratios and Proportional Relationships',
+                'statistics': 'Statistics',
+            }
+
+            topic_progress = {}
+
+            for key, topic_name in topics.items():
+                stats = QuizAttempt.objects.filter(
+                    student=student,
+                    topic=topic_name
+                ).aggregate(
+                    correct=Sum('score'),
+                    total=Sum('total_questions'),
+                    attempts=Count('id')
+                )
+
+                correct = stats['correct'] or 0
+                total = stats['total'] or 0
+                attempts = stats['attempts']
+
+                accuracy = (correct / total * 100) if total > 0 else 0
+
+                if attempts == 0:
+                    status = 'Not attempted'
+                elif accuracy >= 90:
+                    status = 'Excellent'
+                elif accuracy >= 75:
+                    status = 'Good'
+                elif accuracy >= 60:
+                    status = 'Developing'
+                else:
+                    status = 'Needs improvement'
+
+                topic_progress[key] = {
+                    'correct': correct,
+                    'total': total,
+                    'attempts': attempts,
+                    'accuracy': accuracy,
+                    'status': status,
+                }
+
+            context['topic_progress'] = topic_progress
+
         except Student.DoesNotExist:
             messages.error(request, 'Student not found. Please log in again.')
             return redirect('login')
+
     else:
         # Parent user
         context['user'] = request.user
         context['user_type'] = 'parent'
-    
+
     return render(request, 'quiz.html', context)
 
 
