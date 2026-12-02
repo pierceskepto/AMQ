@@ -1,229 +1,530 @@
+
 {% extends "base.html" %}
 {% block title %}{{ topic|title }} Overview{% endblock %}
+
 {% block content %}
+
 <style>
-    body { 
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
-      min-height: 100vh;
-      color: white;
-    }
-    
-    .container {
-      max-width: 900px;
-      margin: 0 auto;
-    }
-    
-    .header {
-      text-align: center;
-      margin-bottom: 2rem;
-    }
-    
-    h1 {
-      font-size: 2.5rem;
-      margin-bottom: 0.5rem;
-      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
-    }
-    
-    .topic-icon {
-      font-size: 4rem;
-      margin-bottom: 1rem;
-      display: block;
-    }
-    
-    .content-card {
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 20px;
-      padding: 30px;
-      margin-bottom: 2rem;
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-    }
-    
-    .description {
-      font-size: 1.1rem;
-      line-height: 1.6;
-      margin-bottom: 2rem;
-    }
-    
-    .video-container {
-      position: relative;
-      width: 100%;
-      height: 0;
-      padding-bottom: 56.25%; /* 16:9 aspect ratio */
-      margin-bottom: 2rem;
-      border-radius: 15px;
-      overflow: hidden;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-    }
-    
-    .video-container iframe {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      border: none;
-    }
-    
-    .action-buttons {
-      display: flex;
-      gap: 20px;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-    
-    .btn {
-      padding: 15px 30px;
-      font-size: 1.1rem;
-      border: none;
-      border-radius: 25px;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      text-decoration: none;
-      display: inline-block;
-      font-weight: bold;
-    }
-    
-    .btn-primary {
-      background: #4CAF50;
-      color: white;
-    }
-    
-    .btn-primary:hover {
-      background: #45a049;
-      transform: translateY(-2px);
-      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
-    }
-    
-    .btn-secondary {
-      background: rgba(255, 255, 255, 0.2);
-      color: white;
-      border: 2px solid rgba(255, 255, 255, 0.3);
-    }
-    
-    .btn-secondary:hover {
-      background: rgba(255, 255, 255, 0.3);
-      transform: translateY(-2px);
-    }
-    
-    .loading {
-      text-align: center;
-      font-size: 1.2rem;
-      margin-top: 2rem;
+    /* ===== AMQ Modern Dark Theme ===== */
+
+    body {
+        background:
+            radial-gradient(ellipse at 15% 5%, rgba(88, 75, 190, 0.22), transparent 38%),
+            radial-gradient(ellipse at 90% 20%, rgba(36, 111, 190, 0.16), transparent 34%),
+            #0b1020 !important;
+        color: #e8ecff;
+        font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+        min-height: 100vh;
     }
 
-    /* Override navbar styles for this page */
+    body > .container {
+        max-width: 1180px;
+        margin: 0 auto;
+    }
+
     .navbar {
-      background: rgba(255, 255, 255, 0.1) !important;
-      backdrop-filter: blur(10px);
+        background: #111a30 !important;
+        border-bottom: 1px solid #283452;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.2);
     }
-    
-    .navbar-brand, .nav-link {
-      color: white !important;
+
+    .navbar-brand,
+    .nav-link {
+        color: #e8ecff !important;
     }
-    
-    .navbar-toggler {
-      border-color: rgba(255, 255, 255, 0.3);
+
+    .nav-link:hover {
+        color: #a99aff !important;
+    }
+
+    /* Main Layout */
+
+    .overview-page {
+        max-width: 1050px;
+        margin: 0 auto;
+        padding: 35px 15px 55px;
+    }
+
+    /* Header */
+
+    .overview-header {
+        text-align: center;
+        margin-bottom: 32px;
+    }
+
+    .topic-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 85px;
+        height: 85px;
+        margin: 0 auto 20px;
+        border-radius: 24px;
+        background: rgba(124, 92, 255, 0.15);
+        border: 1px solid rgba(124, 92, 255, 0.3);
+        font-size: 3rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    .overview-eyebrow {
+        display: inline-block;
+        padding: 7px 15px;
+        border-radius: 30px;
+        background: rgba(124, 92, 255, 0.13);
+        border: 1px solid rgba(124, 92, 255, 0.3);
+        color: #b8aaff;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin-bottom: 15px;
+    }
+
+    .overview-header h1 {
+        color: #f4f5ff;
+        font-size: clamp(2rem, 4vw, 2.8rem);
+        font-weight: 800;
+        letter-spacing: -1px;
+        margin-bottom: 12px;
+    }
+
+    .overview-header p {
+        color: #9eabc9;
+        font-size: 1rem;
+    }
+
+    /* Content Cards */
+
+    .overview-card {
+        background: rgba(19, 27, 47, 0.94);
+        border: 1px solid #2a3553;
+        border-radius: 22px;
+        padding: 30px;
+        margin-bottom: 22px;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.18);
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .section-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: rgba(124, 92, 255, 0.15);
+        color: #b8aaff;
+        font-size: 1.1rem;
+    }
+
+    .section-heading h2 {
+        color: #f4f5ff;
+        font-size: 1.25rem;
+        font-weight: 750;
+        margin: 0;
+    }
+
+    .description {
+        color: #b1bdd9;
+        font-size: 1rem;
+        line-height: 1.8;
+        margin: 0;
+    }
+
+    /* Video Section */
+
+    .video-card {
+        padding: 30px;
+    }
+
+    .video-description {
+        color: #8995b4;
+        font-size: 0.9rem;
+        margin-bottom: 20px;
+    }
+
+    .video-container {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        background: #080d19;
+        border: 1px solid #34415f;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 12px 35px rgba(0,0,0,0.3);
+    }
+
+    .video-container iframe {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: none;
+    }
+
+    .loading {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        min-height: 180px;
+        color: #9eabc9;
+        text-align: center;
+    }
+
+    /* Learning Reminder */
+
+    .learning-tip {
+        display: flex;
+        gap: 15px;
+        align-items: flex-start;
+        padding: 18px 20px;
+        margin-bottom: 25px;
+        border-radius: 15px;
+        background: rgba(56, 189, 248, 0.07);
+        border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+
+    .learning-tip i {
+        color: #7dd3fc;
+        font-size: 1.2rem;
+        margin-top: 3px;
+    }
+
+    .learning-tip p {
+        color: #aab8d5;
+        font-size: 0.9rem;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    .learning-tip strong {
+        color: #7dd3fc;
+    }
+
+    /* Action Buttons */
+
+    .action-buttons {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-top: 28px;
+    }
+
+    .action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 14px 25px;
+        border-radius: 13px;
+        font-size: 0.98rem;
+        font-weight: 750;
+        text-decoration: none;
+        transition: all 0.25s ease;
+    }
+
+    .start-btn {
+        background: linear-gradient(135deg, #7657f6, #5b7cfa);
+        color: white;
+        border: 1px solid transparent;
+        box-shadow: 0 8px 20px rgba(99,91,230,0.2);
+    }
+
+    .start-btn:hover {
+        color: white;
+        background: linear-gradient(135deg, #866bff, #6b8aff);
+        transform: translateY(-3px);
+        box-shadow: 0 12px 25px rgba(99,91,230,0.3);
+    }
+
+    .back-btn {
+        color: #c4cce1;
+        background: #171f35;
+        border: 1px solid #34415f;
+    }
+
+    .back-btn:hover {
+        color: white;
+        background: #252f4d;
+        border-color: #6675a1;
+        transform: translateY(-3px);
+    }
+
+    .action-btn:focus-visible {
+        outline: 3px solid #a99aff;
+        outline-offset: 3px;
+    }
+
+    /* Invalid Topic */
+
+    .not-found {
+        text-align: center;
+        padding: 35px;
+    }
+
+    .not-found h2 {
+        color: #f4f5ff;
+        margin-bottom: 15px;
+    }
+
+    .not-found p {
+        color: #9eabc9;
+    }
+
+    /* Responsive */
+
+    @media (max-width: 576px) {
+        .overview-page {
+            padding: 20px 5px 35px;
+        }
+
+        .overview-card {
+            padding: 22px;
+        }
+
+        .topic-icon {
+            width: 72px;
+            height: 72px;
+            font-size: 2.5rem;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .action-btn {
+            width: 100%;
+        }
     }
 </style>
 
-<div class="header">
-    <span class="topic-icon" id="topicIcon">🧮</span>
-    <h1 id="topicTitle">Loading...</h1>
-</div>
 
-<div class="content-card">
-    <div class="description" id="topicDescription">
-        Loading topic information...
+<div class="overview-page">
+
+    <!-- Topic Header -->
+
+    <div class="overview-header">
+
+        <span class="overview-eyebrow">
+            <i class="fas fa-book-open"></i>
+            Learning Module
+        </span>
+
+        <div class="topic-icon" id="topicIcon">🧮</div>
+
+        <h1 id="topicTitle">Loading...</h1>
+
+        <p>Explore the lesson before testing your knowledge.</p>
+
     </div>
 
-    <div class="video-container" id="videoContainer">
-        <div class="loading">Loading educational video...</div>
+
+    <!-- Topic Description -->
+
+    <div class="overview-card">
+
+        <div class="section-heading">
+            <div class="section-icon">
+                <i class="fas fa-lightbulb"></i>
+            </div>
+
+            <h2>About This Topic</h2>
+        </div>
+
+        <div class="description" id="topicDescription">
+            Loading topic information...
+        </div>
+
     </div>
+
+
+    <!-- Educational Video -->
+
+    <div class="overview-card video-card">
+
+        <div class="section-heading">
+            <div class="section-icon">
+                <i class="fas fa-play-circle"></i>
+            </div>
+
+            <h2>Watch and Learn</h2>
+        </div>
+
+        <p class="video-description">
+            Watch this educational video to better understand the lesson.
+        </p>
+
+        <div class="video-container" id="videoContainer">
+            <div class="loading">
+                Loading educational video...
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- Learning Tip -->
+
+    <div class="learning-tip">
+        <i class="fas fa-star"></i>
+
+        <p>
+            <strong>Learning Tip:</strong>
+            Take your time to understand the lesson before starting the quiz.
+            Practice makes progress!
+        </p>
+    </div>
+
+
+    <!-- Action Buttons -->
 
     <div class="action-buttons">
-        <a href="#" class="btn btn-primary" id="startQuizBtn">
-            🚀 Start Quiz
+
+        <a href="#" class="action-btn start-btn" id="startQuizBtn">
+            <i class="fas fa-rocket"></i>
+            Start Quiz
         </a>
-        <a href="{% url 'quiz' %}" class="btn btn-secondary">
-            ← Back to Topics
+
+        <a href="{% url 'quiz' %}" class="action-btn back-btn">
+            <i class="fas fa-arrow-left"></i>
+            Back to Topics
         </a>
+
     </div>
+
 </div>
 
+
 <script>
-    // Topic data with descriptions and video IDs
+
+    // Existing topic data
+
     const topicData = {
-      'fractions': {
-        icon: '🍕',
-        title: 'Fractions',
-        description: 'Fractions represent parts of a whole. Think of a pizza cut into slices - each slice is a fraction of the entire pizza! In this topic, you\'ll learn how to compare fractions, add them together, and understand what they really mean. Fractions are everywhere in real life, from cooking recipes to measuring ingredients.',
-        videoId: 'LfinAYGVRUE' // Math Antics - What Are Fractions
-      },
-      'decimals': {
-        icon: '🔢',
-        title: 'Decimals',
-        description: 'Decimals are another way to represent parts of a whole, using a decimal point. They\'re closely related to fractions and are used extensively in money, measurements, and calculations. You\'ll learn to add, subtract, multiply, and divide decimals, and understand how they connect to the place value system.',
-        videoId: 'MYfYe22DQVQ' // Math Antics - Decimal Place Value
-      },
-      'angles': {
-        icon: '📐',
-        title: 'Angles',
-        description: 'Angles are formed when two lines meet at a point. They\'re measured in degrees and come in different types: acute (less than 90°), right (exactly 90°), obtuse (between 90° and 180°), and reflex (greater than 180°). Understanding angles is fundamental to geometry and helps us describe shapes and rotations.',
-        videoId: 'mrrNyYuXVEw' // Math Antics - Angle Basics
-      },
-      'multi-digit-multiplication': {
-        icon: '✖️',
-        title: 'Multi-digit Multiplication',
-        description: 'Multi-digit multiplication builds on your basic multiplication facts to solve problems with larger numbers. You\'ll learn techniques like the standard algorithm, partial products, and area models. These skills are essential for solving real-world problems involving quantities, areas, and scaling.',
-        videoId: 'M0mDhYpv_ZQ' // Math Antics - Multi-Digit Multiplication
-      },
-      'ratios-and-proportional-relationships': {
-        icon: '⚖️',
-        title: 'Ratios & Proportional Relationships',
-        description: 'Ratios compare quantities and show relationships between different amounts. Proportional relationships maintain the same ratio as quantities change. These concepts are crucial for understanding scaling, rates, percentages, and many real-world applications like recipes, maps, and unit conversions.',
-        videoId: 'jrEXQBn4_uc' // Math Antics - Ratios And Rates
-      },
-      'statistics': {
-        icon: '📊',
-        title: 'Statistics',
-        description: 'Statistics help us make sense of data by organizing, analyzing, and interpreting information. You\'ll learn about measures of central tendency (mean, median, mode), how to create and read graphs, and how to draw conclusions from data. These skills are essential in our data-driven world.',
-        videoId: 'MdHBFJjKoOY' // Math Antics - Mean, Median and Mode
-      }
+
+        'fractions': {
+            icon: '🍕',
+            title: 'Fractions',
+            description: 'Fractions represent parts of a whole. Think of a pizza cut into slices - each slice is a fraction of the entire pizza! In this topic, you\'ll learn how to compare fractions, add them together, and understand what they really mean. Fractions are everywhere in real life, from cooking recipes to measuring ingredients.',
+            videoId: 'LfinAYGVRUE'
+        },
+
+        'decimals': {
+            icon: '🔢',
+            title: 'Decimals',
+            description: 'Decimals are another way to represent parts of a whole, using a decimal point. They\'re closely related to fractions and are used extensively in money, measurements, and calculations. You\'ll learn to add, subtract, multiply, and divide decimals, and understand how they connect to the place value system.',
+            videoId: 'MYfYe22DQVQ'
+        },
+
+        'angles': {
+            icon: '📐',
+            title: 'Angles',
+            description: 'Angles are formed when two lines meet at a point. They\'re measured in degrees and come in different types: acute (less than 90°), right (exactly 90°), obtuse (between 90° and 180°), and reflex (greater than 180°). Understanding angles is fundamental to geometry and helps us describe shapes and rotations.',
+            videoId: 'mrrNyYuXVEw'
+        },
+
+        'multi-digit-multiplication': {
+            icon: '✖️',
+            title: 'Multi-digit Multiplication',
+            description: 'Multi-digit multiplication builds on your basic multiplication facts to solve problems with larger numbers. You\'ll learn techniques like the standard algorithm, partial products, and area models. These skills are essential for solving real-world problems involving quantities, areas, and scaling.',
+            videoId: 'M0mDhYpv_ZQ'
+        },
+
+        'ratios-and-proportional-relationships': {
+            icon: '⚖️',
+            title: 'Ratios & Proportional Relationships',
+            description: 'Ratios compare quantities and show relationships between different amounts. Proportional relationships maintain the same ratio as quantities change. These concepts are crucial for understanding scaling, rates, percentages, and many real-world applications like recipes, maps, and unit conversions.',
+            videoId: 'jrEXQBn4_uc'
+        },
+
+        'statistics': {
+            icon: '📊',
+            title: 'Statistics',
+            description: 'Statistics help us make sense of data by organizing, analyzing, and interpreting information. You\'ll learn about measures of central tendency (mean, median, mode), how to create and read graphs, and how to draw conclusions from data. These skills are essential in our data-driven world.',
+            videoId: 'MdHBFJjKoOY'
+        }
+
     };
 
-    // Get topic from URL parameters
+
+    // Get selected topic from URL
+
     const urlParams = new URLSearchParams(window.location.search);
     const topic = urlParams.get('topic');
 
+    const topicIcon = document.getElementById('topicIcon');
+    const topicTitle = document.getElementById('topicTitle');
+    const topicDescription = document.getElementById('topicDescription');
+    const videoContainer = document.getElementById('videoContainer');
+    const startQuizBtn = document.getElementById('startQuizBtn');
+
+
     if (topic && topicData[topic]) {
-      const data = topicData[topic];
-      
-      // Update page content
-      document.getElementById('topicIcon').textContent = data.icon;
-      document.getElementById('topicTitle').textContent = data.title;
-      document.getElementById('topicDescription').textContent = data.description;
-      
-      // Update video
-      const videoContainer = document.getElementById('videoContainer');
-      videoContainer.innerHTML = `
-        <iframe 
-          src="https://www.youtube.com/embed/${data.videoId}"
-          allowfullscreen>
-        </iframe>
-      `;
-      
-      // Update quiz button to go to Django quiz interface
-      document.getElementById('startQuizBtn').href = `{% url 'quiz_interface' %}?topic=${topic}`;
-      
-      // Update page title
-      document.title = `${data.title} - AI Math Quiz`;
+
+        const data = topicData[topic];
+
+        // Update topic information
+
+        topicIcon.textContent = data.icon;
+        topicTitle.textContent = data.title;
+        topicDescription.textContent = data.description;
+
+
+        // Load educational video
+
+        videoContainer.innerHTML = `
+            <iframe
+                src="https://www.youtube.com/embed/${data.videoId}"
+                title="${data.title} educational video"
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen>
+            </iframe>
+        `;
+
+
+        // Preserve existing Django quiz navigation
+
+        const quizUrl = "{% url 'quiz_interface' %}";
+
+        startQuizBtn.href =
+            `${quizUrl}?topic=${encodeURIComponent(topic)}`;
+
+
+        // Update browser title
+
+        document.title = `${data.title} - AI Math Quiz`;
+
     } else {
-      // Handle invalid topic
-      document.getElementById('topicTitle').textContent = 'Topic Not Found';
-      document.getElementById('topicDescription').textContent = 'Sorry, the requested topic could not be found.';
-      document.getElementById('videoContainer').innerHTML = '<div class="loading">No video available</div>';
-      document.getElementById('startQuizBtn').style.display = 'none';
+
+        // Handle invalid topic
+
+        topicIcon.textContent = '⚠️';
+
+        topicTitle.textContent = 'Topic Not Found';
+
+        topicDescription.textContent =
+            'Sorry, the requested topic could not be found. Please return to the topic selection page.';
+
+        videoContainer.innerHTML = `
+            <div class="loading">
+                No educational video available.
+            </div>
+        `;
+
+        startQuizBtn.style.display = 'none';
+
+        document.title = 'Topic Not Found - AI Math Quiz';
+
     }
+
 </script>
+
 {% endblock %}
